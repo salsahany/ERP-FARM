@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Indicators - Optimized UI</title>
+    
+    <style>
+        /* ========================================
+           LOADING OVERLAY - Full Page
+           ======================================== */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+
+        #loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        /* Spinner Animation */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           SKELETON LOADING - Table
+           ======================================== */
+        .skeleton-wrapper {
+            padding: 20px;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-row {
+            height: 40px;
+            margin-bottom: 10px;
+        }
+
+        .skeleton-row:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Skeleton Header */
+        .skeleton-header {
+            height: 60px;
+            margin-bottom: 20px;
+        }
+
+        /* ========================================
+           PROGRESS BAR
+           ======================================== */
+        #progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 9998;
+            display: none;
+        }
+
+        #progress-bar-container.active {
+            display: block;
+        }
+
+        #progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* ========================================
+           BUTTON LOADING STATE
+           ======================================== */
+        .btn-loading {
+            position: relative;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+        }
+
+        /* ========================================
+           CARD LOADING
+           ======================================== */
+        .card-skeleton {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .skeleton-title {
+            height: 24px;
+            width: 60%;
+            margin-bottom: 15px;
+        }
+
+        .skeleton-text {
+            height: 16px;
+            margin-bottom: 10px;
+        }
+
+        .skeleton-text.short {
+            width: 40%;
+        }
+
+        .skeleton-text.medium {
+            width: 60%;
+        }
+
+        .skeleton-text.long {
+            width: 80%;
+        }
+
+        /* ========================================
+           INLINE LOADING (untuk tabel row)
+           ======================================== */
+        .inline-loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+        }
+
+        /* ========================================
+           DEMO STYLES
+           ======================================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: #f5f6fa;
+        }
+
+        .demo-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .demo-section h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========================================
+     LOADING OVERLAY
+     ======================================== -->
+<div id="loading-overlay">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <div class="loading-text">Memuat data...</div>
+    </div>
+</div>
+
+<!-- ========================================
+     PROGRESS BAR
+     ======================================== -->
+<div id="progress-bar-container">
+    <div id="progress-bar"></div>
+    <div class="progress-text" id="progress-text">Memuat... 0%</div>
+</div>
+
+<!-- ========================================
+     DEMO SECTIONS
+     ======================================== -->
+
+<div class="demo-section">
+    <h2>1. Full Page Loading Overlay</h2>
+    <p>Gunakan untuk loading halaman penuh atau operasi yang membutuhkan waktu.</p>
+    <button class="btn" onclick="showLoadingOverlay()">Demo Loading Overlay (3 detik)</button>
+</div>
+
+<div class="demo-section">
+    <h2>2. Progress Bar</h2>
+    <p>Gunakan untuk menampilkan progress operasi yang bisa diukur.</p>
+    <button class="btn" onclick="showProgressBar()">Demo Progress Bar</button>
+</div>
+
+<div class="demo-section">
+    <h2>3. Button Loading State</h2>
+    <p>Disable button dan tampilkan spinner saat submit.</p>
+    <button class="btn" id="submit-btn" onclick="simulateSubmit()">Submit Form</button>
+    <button class="btn" onclick="resetButton()">Reset Button</button>
+</div>
+
+<div class="demo-section">
+    <h2>4. Skeleton Loading (Tabel)</h2>
+    <p>Tampilkan skeleton saat loading data tabel.</p>
+    <button class="btn" onclick="showTableSkeleton()">Demo Table Skeleton</button>
+    <button class="btn" onclick="showTableData()">Show Data</button>
+    
+    <!-- Skeleton -->
+    <div id="table-skeleton" style="display:none;">
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+    </div>
+    
+    <!-- Actual Data -->
+    <table id="data-table">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Pembeli</th>
+                <th>Jenis Telur</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>2025-12-07</td>
+                <td>Pak Budi</td>
+                <td>TB</td>
+                <td>Rp 1.500.000</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>2025-12-06</td>
+                <td>Bu Ani</td>
+                <td>TM</td>
+                <td>Rp 2.000.000</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>2025-12-05</td>
+                <td>Pak Joko</td>
+                <td>TB</td>
+                <td>Rp 1.750.000</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="demo-section">
+    <h2>5. Card Skeleton</h2>
+    <p>Gunakan untuk loading card/widget di dashboard.</p>
+    <button class="btn" onclick="showCardSkeleton()">Demo Card Skeleton</button>
+    <button class="btn" onclick="showCardData()">Show Card Data</button>
+    
+    <div id="card-skeleton" style="display:none; margin-top: 20px;">
+        <div class="card-skeleton">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text long"></div>
+            <div class="skeleton skeleton-text medium"></div>
+            <div class="skeleton skeleton-text short"></div>
+        </div>
+    </div>
+    
+    <div id="card-data" style="margin-top: 20px;">
+        <div class="card-skeleton">
+            <h3 style="margin: 0 0 15px 0;">Total Penjualan Hari Ini</h3>
+            <p style="margin: 5px 0; font-size: 32px; font-weight: bold; color: #27ae60;">Rp 5.250.000</p>
+            <p style="margin: 5px 0; color: #27ae60;">↑ 15% dari kemarin</p>
+        </div>
+    </div>
+</div>
+
+<div class="demo-section">
+    <h2>6. Inline Loader</h2>
+    <p>Gunakan untuk loading di dalam tabel atau card.</p>
+    <table>
+        <tr>
+            <td>Data sedang dimuat...</td>
+            <td><span class="inline-loader"></span></td>
+        </tr>
+    </table>
+</div>
+
+<!-- ========================================
+     JAVASCRIPT
+     ======================================== -->
+<script>
+// ===== LOADING OVERLAY =====
+function showLoadingOverlay() {
+    document.getElementById('loading-overlay').classList.add('active');
+    
+    // Hide after 3 seconds
+    setTimeout(function() {
+        hideLoadingOverlay();
+    }, 3000);
+}
+
+function hideLoadingOverlay() {
+    document.getElementById('loading-overlay').classList.remove('active');
+}
+
+// ===== PROGRESS BAR =====
+function showProgressBar() {
+    const container = document.getElementById('progress-bar-container');
+    const bar = document.getElementById('progress-bar');
+    const text = document.getElementById('progress-text');
+    
+    container.classList.add('active');
+    
+    let progress = 0;
+    const interval = setInterval(function() {
+        progress += 10;
+        bar.style.width = progress + '%';
+        text.textContent = 'Memuat... ' + progress + '%';
+        
+        if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(function() {
+                container.classList.remove('active');
+                bar.style.width = '0%';
+            }, 500);
+        }
+    }, 300);
+}
+
+// ===== BUTTON LOADING =====
+function simulateSubmit() {
+    const btn = document.getElementById('submit-btn');
+    btn.classList.add('btn-loading');
+    btn.textContent = 'Menyimpan...';
+    btn.disabled = true;
+    
+    // Reset after 3 seconds
+    setTimeout(function() {
+        resetButton();
+    }, 3000);
+}
+
+function resetButton() {
+    const btn = document.getElementById('submit-btn');
+    btn.classList.remove('btn-loading');
+    btn.textContent = 'Submit Form';
+    btn.disabled = false;
+}
+
+// ===== TABLE SKELETON =====
+function showTableSkeleton() {
+    document.getElementById('data-table').style.display = 'none';
+    document.getElementById('table-skeleton').style.display = 'block';
+}
+
+function showTableData() {
+    document.getElementById('table-skeleton').style.display = 'none';
+    document.getElementById('data-table').style.display = 'table';
+}
+
+// ===== CARD SKELETON =====
+function showCardSkeleton() {
+    document.getElementById('card-data').style.display = 'none';
+    document.getElementById('card-skeleton').style.display = 'block';
+    
+    // Auto show data after 2 seconds
+    setTimeout(showCardData, 2000);
+}
+
+function showCardData() {
+    document.getElementById('card-skeleton').style.display = 'none';
+    document.getElementById('card-data').style.display = 'block';
+}
+</script>
+
+<!-- ========================================
+     JQUERY INTEGRATION (if using jQuery)
+     ======================================== -->
+<script>
+// Jika Anda menggunakan jQuery di project, gunakan script ini:
+
+// Auto show overlay saat page load
+// $(window).on('load', function() {
+//     $('#loading-overlay').removeClass('active');
+// });
+
+// Auto show overlay saat form submit
+// $('form').on('submit', function(e) {
+//     $('#loading-overlay').addClass('active');
+// });
+
+// Auto hide overlay setelah AJAX selesai
+// $(document).ajaxStop(function() {
+//     $('#loading-overlay').removeClass('active');
+// });
+
+// Disable button saat submit
+// $('button[type="submit"]').on('click', function() {
+//     var $btn = $(this);
+//     $btn.addClass('btn-loading');
+//     $btn.prop('disabled', true);
+//     $btn.html('<span class="inline-loader"></span> Menyimpan...');
+// });
+</script>
+
+</body>
+</html>
