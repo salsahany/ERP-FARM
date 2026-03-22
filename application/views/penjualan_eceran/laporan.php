@@ -124,8 +124,6 @@
                                             <th>Tanggal</th>
                                             <th>Total (Rp)</th>
                                             <th>Retak (Rp)</th>
-                                            <th>Telur Medium (Rp)</th>
-                                            <th>Telur Kecil (Rp)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -150,8 +148,6 @@
                                                 echo "<td>".$tgl."</td>";
                                                 echo "<td>Rp ".number_format($data->total_rp, 0, ',', '.')."</td>";
                                                 echo "<td>Rp ".number_format($data->total_retak_rp, 0, ',', '.')."</td>";
-                                                echo "<td>Rp ".number_format($data->total_tm_rp, 0, ',', '.')."</td>";
-                                                echo "<td>Rp ".number_format($data->total_ks_rp, 0, ',', '.')."</td>";
                                                 echo "</tr>";
                                                 $no++;
                                             }
@@ -161,8 +157,6 @@
                                             echo "<td colspan='2' class='text-right'>GRAND TOTAL</td>";
                                             echo "<td>Rp ".number_format($total_rp, 0, ',', '.')."</td>";
                                             echo "<td>Rp ".number_format($total_retak, 0, ',', '.')."</td>";
-                                            echo "<td>Rp ".number_format($total_tm, 0, ',', '.')."</td>";
-                                            echo "<td>Rp ".number_format($total_ks, 0, ',', '.')."</td>";
                                             echo "</tr>";
                                             echo "</tfoot>";
                                         }

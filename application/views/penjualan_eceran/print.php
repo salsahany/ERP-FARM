@@ -29,8 +29,6 @@
                 <th width="100">Tanggal</th>
                 <th width="120">Total (Rp)</th>
                 <th width="120">Retak (Rp)</th>
-                <th width="120">Telur Medium (Rp)</th>
-                <th width="120">Telur Kecil (Rp)</th>
             </tr>
         </thead>
         <tbody>
@@ -55,8 +53,6 @@
                     echo "<td>".$tgl."</td>";
                     echo "<td>Rp ".number_format($data->total_rp, 0, ',', '.')."</td>";
                     echo "<td>Rp ".number_format($data->total_retak_rp, 0, ',', '.')."</td>";
-                    echo "<td>Rp ".number_format($data->total_tm_rp, 0, ',', '.')."</td>";
-                    echo "<td>Rp ".number_format($data->total_ks_rp, 0, ',', '.')."</td>";
                     echo "</tr>";
                     $no++;
                 }
@@ -65,12 +61,10 @@
                     echo "<td colspan='2' class='text-right font-bold'>GRAND TOTAL</td>";
                     echo "<td class='font-bold'>Rp ".number_format($total_global_rp, 0, ',', '.')."</td>";
                     echo "<td class='font-bold'>Rp ".number_format($total_global_retak, 0, ',', '.')."</td>";
-                    echo "<td class='font-bold'>Rp ".number_format($total_global_tm, 0, ',', '.')."</td>";
-                    echo "<td class='font-bold'>Rp ".number_format($total_global_ks, 0, ',', '.')."</td>";
                     echo "</tr>";
 
             }else{
-                echo "<tr><td colspan='6' class='text-center'>Data tidak ada</td></tr>";
+                echo "<tr><td colspan='4' class='text-center'>Data tidak ada</td></tr>";
             }
             ?>
         </tbody>

@@ -4,9 +4,10 @@ class Stok_telur_model extends CI_Model
 {
     private $_table = "tbl_log_stok_telur";
 
-    public function getAll($limit = 30)
+    public function getAll($limit = 300)
     {
-        $this->db->order_by('tanggal', 'ASC');
+        $this->db->order_by('tanggal', 'DESC');
+        $this->db->order_by('jenis_telur', 'ASC');
         $this->db->limit($limit);
         return $this->db->get($this->_table)->result();
     }
