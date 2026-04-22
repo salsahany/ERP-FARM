@@ -11,7 +11,7 @@ class Penjualan_grosir_model extends CI_Model
     public function getAll($limit = 50, $offset = 0)
     {
         // Select specific columns (avoid SELECT *)
-        $this->db->select('id_grosir, tgl_penjualan, nama_pembeli, jenis_telur, jumlah_ikat, harga_per_butir, total_harga');
+        $this->db->select('id_grosir, tgl_penjualan, nama_pembeli, jenis_telur, jumlah_butir, harga_per_butir, total_harga');
         $this->db->order_by('tgl_penjualan', 'DESC');
         $this->db->limit($limit, $offset);
         return $this->db->get($this->_table)->result();
@@ -33,11 +33,10 @@ class Penjualan_grosir_model extends CI_Model
         $this->db->insert($this->_table, $data);
 
         // 2. Kurangi Stok Telur
-        // Asumsi: 1 Ikat = 300 Butir
-        $jml_butir = $data['jumlah_ikat'] * 300;
+        $jml_butir = $data['jumlah_butir'];
         
-        // Estimasi berat: 300 butir * 62.5g = 18.75 kg (approx)
-        $est_berat_kg = $data['jumlah_ikat'] * 18.75; 
+        // Estimasi berat: 1 butir * 62.5g = 0.0625 kg
+        $est_berat_kg = $data['jumlah_butir'] * 0.0625; 
 
         // Update tbl_telur - Mengurangi stok (jumlah dan estimasi berat)
         $this->db->set('jumlah', 'jumlah - ' . (int)$jml_butir, FALSE);

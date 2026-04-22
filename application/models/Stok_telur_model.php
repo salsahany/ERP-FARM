@@ -120,13 +120,13 @@ class Stok_telur_model extends CI_Model
         ];
 
         // A. Grosir
-        $this->db->select('jenis_telur, SUM(jumlah_ikat) as total_ikat');
+        $this->db->select('jenis_telur, SUM(jumlah_butir) as total_butir');
         $this->db->where('tgl_penjualan', $date);
         $this->db->group_by('jenis_telur');
         $grosir = $this->db->get('tbl_penjualan_grosir')->result();
 
         foreach ($grosir as $g) {
-            $qty = $g->total_ikat * 300; 
+            $qty = $g->total_butir; 
             if (isset($keluar[$g->jenis_telur])) {
                 $keluar[$g->jenis_telur] += $qty;
             }

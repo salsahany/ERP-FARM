@@ -26,24 +26,24 @@ class Penjualan_grosir extends MY_Controller
         $this->form_validation->set_rules('tgl_penjualan', 'Tanggal Penjualan', 'required');
         $this->form_validation->set_rules('nama_pembeli', 'Nama Pembeli', 'required');
         $this->form_validation->set_rules('jenis_telur', 'Jenis Telur', 'required');
-        $this->form_validation->set_rules('jumlah_ikat', 'Jumlah (Ikat)', 'required|numeric');
+        $this->form_validation->set_rules('jumlah_butir', 'Jumlah (Butir)', 'required|numeric');
         $this->form_validation->set_rules('harga_per_butir', 'Harga per Butir', 'required|numeric');
 
         if ($this->form_validation->run() == FALSE) {
             $data["title"] = "Tambah Penjualan Grosir";
             $this->load->view('penjualan_grosir/add', $data);
         } else {
-            $jumlah_ikat = $this->input->post('jumlah_ikat');
+            $jumlah_butir = $this->input->post('jumlah_butir');
             $harga_per_butir = $this->input->post('harga_per_butir');
             
-            // Calculate Total: Ikat * 300 * Harga
-            $total_harga = $jumlah_ikat * 300 * $harga_per_butir;
+            // Calculate Total: Butir * Harga
+            $total_harga = $jumlah_butir * $harga_per_butir;
 
             $data = [
                 'tgl_penjualan' => $this->input->post('tgl_penjualan'),
                 'nama_pembeli' => $this->input->post('nama_pembeli'),
                 'jenis_telur' => $this->input->post('jenis_telur'),
-                'jumlah_ikat' => $jumlah_ikat,
+                'jumlah_butir' => $jumlah_butir,
                 'harga_per_butir' => $harga_per_butir,
                 'total_harga' => $total_harga
             ];

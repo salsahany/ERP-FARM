@@ -52,13 +52,12 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="col-md-3 col-xs-12 control-label">Jumlah (Ikat)</label>
+                            <label class="col-md-3 col-xs-12 control-label">Jumlah (Butir)</label>
                             <div class="col-md-6 col-xs-12">
                                 <div class="input-group">
                                     <span class="input-group-addon"><span class="fa fa-cubes"></span></span>
-                                    <input type="number" class="form-control" name="jumlah_ikat" placeholder="Jumlah Ikat" required>
+                                    <input type="number" class="form-control" name="jumlah_butir" placeholder="Jumlah Butir" required>
                                 </div>
-                                <span class="help-block">1 Ikat = 300 Butir</span>
                             </div>
                         </div>
 

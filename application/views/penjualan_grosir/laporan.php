@@ -133,7 +133,7 @@
                                             <th>Tanggal</th>
                                             <th>Nama Pembeli</th>
                                             <th>Jenis Telur</th>
-                                            <th>Jumlah (Ikat)</th>
+                                            <th>Jumlah (Butir)</th>
                                             <th>Total Harga</th>
                                         </tr>
                                     </thead>
@@ -141,13 +141,13 @@
                                         <?php
                                         if( ! empty($penjualan)){
                                             $no = 1;
-                                            $total_ikat = 0;
+                                            $total_butir = 0;
                                             $total_harga = 0;
                                             
                                             foreach($penjualan as $data){
                                                 $tgl = date('d-m-Y', strtotime($data->tgl_penjualan));
                                                 
-                                                $total_ikat += $data->jumlah_ikat;
+                                                $total_butir += $data->jumlah_butir;
                                                 $total_harga += $data->total_harga;
                                                 
                                                 echo "<tr>";
@@ -155,7 +155,7 @@
                                                 echo "<td>".$tgl."</td>";
                                                 echo "<td>".$data->nama_pembeli."</td>";
                                                 echo "<td>".$data->jenis_telur."</td>";
-                                                echo "<td>".$data->jumlah_ikat."</td>";
+                                                echo "<td>".$data->jumlah_butir."</td>";
                                                 echo "<td>Rp ".number_format($data->total_harga, 0, ',', '.')."</td>";
                                                 echo "</tr>";
                                                 $no++;
@@ -164,7 +164,7 @@
                                             echo "<tfoot>";
                                             echo "<tr style='font-weight:bold; background-color:#f5f5f5;'>";
                                             echo "<td colspan='4' class='text-right'>GRAND TOTAL</td>";
-                                            echo "<td>".number_format($total_ikat, 0, ',', '.')."</td>";
+                                            echo "<td>".number_format($total_butir, 0, ',', '.')."</td>";
                                             echo "<td>Rp ".number_format($total_harga, 0, ',', '.')."</td>";
                                             echo "</tr>";
                                             echo "</tfoot>";

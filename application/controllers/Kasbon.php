@@ -52,4 +52,32 @@ class Kasbon extends MY_Controller
             redirect(site_url('kasbon'));
         }
     }
+
+    public function get_history($id)
+    {
+        $kasbon = $this->Kasbon_model->getById($id);
+        $history = $this->Kasbon_model->getHistory($id);
+        echo json_encode([
+            'kasbon' => $kasbon,
+            'history' => $history
+        ]);
+    }
+
+    public function bayar()
+    {
+        $id_kasbon = $this->input->post('id_kasbon');
+        $jumlah_bayar = $this->input->post('jumlah_bayar');
+        
+        $kasbon = $this->Kasbon_model->getById($id_kasbon);
+        $sisa = $kasbon->jumlah_kasbon - $kasbon->pembayaran;
+
+        if ($jumlah_bayar > $sisa) {
+            $this->session->set_flashdata('error', 'Jumlah pembayaran melebihi sisa kasbon!');
+        } else {
+            if ($this->Kasbon_model->addPayment($id_kasbon, $jumlah_bayar)) {
+                $this->session->set_flashdata('success', 'Pembayaran berhasil dicatat!');
+            }
+        }
+        redirect(site_url('kasbon'));
+    }
 }

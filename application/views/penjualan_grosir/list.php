@@ -27,7 +27,7 @@
                                     <th>Tanggal</th>
                                     <th>Nama Pembeli</th>
                                     <th>Jenis Telur</th>
-                                    <th>Jumlah (Ikat)</th>
+                                    <th>Jumlah (Butir)</th>
                                     <th>Harga/Butir</th>
                                     <th>Total Harga</th>
                                 </tr>
@@ -38,7 +38,7 @@
                                         <td><?php echo $p->tgl_penjualan ?></td>
                                         <td><?php echo $p->nama_pembeli ?></td>
                                         <td><?php echo $p->jenis_telur ?></td>
-                                        <td><?php echo $p->jumlah_ikat ?></td>
+                                        <td><?php echo $p->jumlah_butir ?></td>
                                         <td><?php echo 'Rp ' . number_format($p->harga_per_butir, 0, ',', '.') ?></td>
                                         <td><?php echo 'Rp ' . number_format($p->total_harga, 0, ',', '.') ?></td>
                                     </tr>

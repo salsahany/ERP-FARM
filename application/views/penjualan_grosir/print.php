@@ -29,7 +29,7 @@
                 <th width="80">Tanggal</th>
                 <th width="120">Nama Pembeli</th>
                 <th width="80">Jenis Telur</th>
-                <th width="80">Jumlah (Ikat)</th>
+                <th width="80">Jumlah (Butir)</th>
                 <th width="100">Total Harga</th>
             </tr>
         </thead>
@@ -70,7 +70,7 @@
                     echo "<td>".$tgl."</td>";
                     echo "<td>".$data->nama_pembeli."</td>";
                     echo "<td>".$data->jenis_telur."</td>";
-                    echo "<td>".$data->jumlah_ikat."</td>";
+                    echo "<td>".$data->jumlah_butir."</td>";
                     echo "<td>Rp ".number_format($data->total_harga, 0, ',', '.')."</td>";
                     echo "</tr>";
                     $no++;
