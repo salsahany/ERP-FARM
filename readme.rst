@@ -1,5 +1,3 @@
-Berikut adalah versi Bahasa Inggris yang profesional untuk sistem IDS-ERP. Saya telah menyesuaikan terminologinya agar sesuai dengan standar industri perangkat lunak internasional:
-
 IDS-ERP: Integrated Distribution & Financial Excellence
 Core Focus: Streamlining telecommunication product distribution and implementing rigorous oversight of sales receivables.
 
