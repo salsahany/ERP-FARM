@@ -1,70 +1,40 @@
-###################
-What is CodeIgniter
-###################
+Berikut adalah versi Bahasa Inggris yang profesional untuk sistem IDS-ERP. Saya telah menyesuaikan terminologinya agar sesuai dengan standar industri perangkat lunak internasional:
 
-CodeIgniter is an Application Development Framework - a toolkit - for people
-who build web sites using PHP. Its goal is to enable you to develop projects
-much faster than you could if you were writing code from scratch, by providing
-a rich set of libraries for commonly needed tasks, as well as a simple
-interface and logical structure to access these libraries. CodeIgniter lets
-you creatively focus on your project by minimizing the amount of code needed
-for a given task.
+IDS-ERP: Integrated Distribution & Financial Excellence
+Core Focus: Streamlining telecommunication product distribution and implementing rigorous oversight of sales receivables.
 
-*******************
-Release Information
-*******************
+Key Modules & Features
+Inventory Control:
 
-This repo contains in-development code for future releases. To download the
-latest stable release please visit the `CodeIgniter Downloads
-<https://codeigniter.com/download>`_ page.
+Real-Time Stock Management: Precision tracking of all incoming and outgoing inventory.
 
-**************************
-Changelog and New Features
-**************************
+Dynamic Price Updates: Daily price adjustments to align with the fluctuating telecommunication market.
 
-You can find a list of all changes for each release in the `user
-guide change log <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/changelog.rst>`_.
+Purchase Order (PO) Management: Formalized procurement workflows for stock acquisition directed to the owner.
 
-*******************
-Server Requirements
-*******************
+Distribution Management:
 
-PHP version 5.6 or newer is recommended.
+Sales & Territory Master: Strategic distribution mapping based on sales teams and geographic coverage.
 
-It should work on 5.3.7 as well, but we strongly advise you NOT to run
-such old versions of PHP, because of potential security and performance
-issues, as well as missing features.
+Sales Debt Tracking: Automated monitoring of sales receivables and outstanding debts linked to dispatched products.
 
-************
-Installation
-************
+Financial & Accounting:
 
-Please see the `installation section <https://codeigniter.com/user_guide/installation/index.html>`_
-of the CodeIgniter User Guide.
+Payment Processing: Accurate recording and reconciliation of all sales transactions.
 
-*******
-License
-*******
+Petty Cash Management: Tracking of minor expenditures for daily office operations.
 
-Please see the `license
-agreement <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/license.rst>`_.
+Comprehensive Reporting: Detailed insights including Inventory Reports, Daily/Monthly Transaction Summaries, and Sales Aging/Billing Reports.
 
-*********
-Resources
-*********
+User Authority & Security:
 
--  `User Guide <https://codeigniter.com/docs>`_
--  `Language File Translations <https://github.com/bcit-ci/codeigniter3-translations>`_
--  `Community Forums <http://forum.codeigniter.com/>`_
--  `Community Wiki <https://github.com/bcit-ci/CodeIgniter/wiki>`_
--  `Community Slack Channel <https://codeigniterchat.slack.com>`_
+Multi-Level Access Control: Role-based permissions for Owner (Full Access), Finance (Financial Oversight), and Admin (Operational Management).
 
-Report security issues to our `Security Panel <mailto:security@codeigniter.com>`_
-or via our `page on HackerOne <https://hackerone.com/codeigniter>`_, thank you.
+Unique Value Proposition: This system effectively mitigates the risk of "bad debt" from sales agents while ensuring warehouse stock is perfectly synchronized with real-time field data.
 
-***************
-Acknowledgement
-***************
+Technical Highlights (For Clients):
+Data Accuracy: Eliminates manual entry errors in high-volume distribution.
 
-The CodeIgniter team would like to thank EllisLab, all the
-contributors to the CodeIgniter project and you, the CodeIgniter user.
+Financial Integrity: Provides clear visibility into cash flow and agent accountability.
+
+Scalability: Designed to handle growing sales territories and increasing product stock-keeping units (SKUs).
