@@ -36,6 +36,7 @@ class Stok_telur extends MY_Controller
         $data["title"] = "Mutasi Stok Telur";
         $data["actor"] = "Stok Telur";
         $data["logs"] = $this->Stok_telur_model->getAll();
+        $data["stok_cards"] = $this->Stok_telur_model->getLatestStockPerJenis();
         
         $this->load->view('stok_telur/list', $data);
     }

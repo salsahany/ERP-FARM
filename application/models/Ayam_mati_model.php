@@ -64,30 +64,68 @@ class Ayam_mati_model extends CI_Model
 
     public function updateKandang()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_kandang SET jml_ayam = jml_ayam - $post[jumlah], tgl_update = '$post[tgl_update]' WHERE id_kandang = '$post[id_kandang]'");
-            return $query;
+        $post = $this->input->post();
+        $kandang = $this->db->get_where('tbl_kandang', ['id_kandang' => $post['id_kandang']])->row();
+        if ($kandang && $kandang->jml_ayam >= $post['jumlah']) {
+            $this->db->set('jml_ayam', 'jml_ayam - ' . (int)$post['jumlah'], FALSE);
+            $this->db->set('tgl_update', $post['tgl_update']);
+            $this->db->where('id_kandang', $post['id_kandang']);
+            $this->db->update('tbl_kandang');
+            return true;
+        }
+        return false;
     }
 
     public function updateAyam()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_ayam SET jumlah = jumlah - $post[jumlah] WHERE jenis = '$post[jenis]'");
-            return $query;
+        $post = $this->input->post();
+        $ayam = $this->db->get_where('tbl_ayam', ['jenis' => $post['jenis']])->row();
+        if ($ayam && $ayam->jumlah >= $post['jumlah']) {
+            $this->db->set('jumlah', 'jumlah - ' . (int)$post['jumlah'], FALSE);
+            $this->db->where('jenis', $post['jenis']);
+            $this->db->update('tbl_ayam');
+            return true;
+        }
+        return false;
     }
 
-    public function ubahStok_Ayam()
+    public function ubahStok_ayam_edit()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_ayam SET jumlah = jumlah + $post[fix_jml] WHERE jenis = '$post[jenis]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('jumlah', 'jumlah + ' . (int)$post['fix_jml'] . ' - ' . (int)$post['jumlah'], FALSE);
+        $this->db->where('jenis', $post['jenis']);
+        $this->db->update('tbl_ayam');
+        return $this->db->affected_rows() > 0;
     }
 
-    public function ubahStok_keluar()
+    public function ubahStok_kandang_edit()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_kandang SET jml_ayam = jml_ayam + $post[fix_jml], tgl_update = '$post[tgl_update]' WHERE id_kandang = '$post[id_kandang]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('jml_ayam', 'jml_ayam + ' . (int)$post['fix_jml'] . ' - ' . (int)$post['jumlah'], FALSE);
+        $this->db->set('tgl_update', $post['tgl_update']);
+        $this->db->where('id_kandang', $post['id_kandang']);
+        $this->db->update('tbl_kandang');
+        return $this->db->affected_rows() > 0;
+    }
+
+    public function reverseKandang($jumlah, $id_kandang)
+    {
+        $this->db->set('jml_ayam', 'jml_ayam + ' . (int)$jumlah, FALSE);
+        $this->db->where('id_kandang', $id_kandang);
+        $this->db->update('tbl_kandang');
+    }
+
+    public function reverseAyam($jumlah, $jenis)
+    {
+        $this->db->set('jumlah', 'jumlah + ' . (int)$jumlah, FALSE);
+        $this->db->where('jenis', $jenis);
+        $this->db->update('tbl_ayam');
+    }
+
+    public function getKandangStock($id_kandang)
+    {
+        $kandang = $this->db->get_where('tbl_kandang', ['id_kandang' => $id_kandang])->row();
+        return $kandang ? $kandang->jml_ayam : 0;
     }
     
     public function getById($id)

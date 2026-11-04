@@ -59,6 +59,23 @@ class Overview_model extends CI_Model
 		return $result;
 	}
 
+    public function getAverageKPI()
+    {
+        // Rata-rata HDP dan FCR 7 hari terakhir
+        $query = $this->db->query("
+            SELECT 
+                AVG(persentase) as avg_hdp,
+                AVG(fcr) as avg_fcr
+            FROM (
+                SELECT persentase, fcr 
+                FROM tbl_telur_harian2 
+                ORDER BY tgl_input DESC 
+                LIMIT 7
+            ) as last_7_days
+        ");
+        return $query->row();
+    }
+
 	public function getAyamMati()
 	{
 		// OPTIMIZED: Last 30 days only with date filter

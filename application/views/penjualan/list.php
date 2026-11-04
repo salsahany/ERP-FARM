@@ -42,4 +42,6 @@
         </div>
     </div>
 </div>
+<?php $this->load->view('_parts/javascript') ?>
+<?php $this->load->view('_parts/js_table') ?>
 <?php $this->load->view('_parts/footer') ?>

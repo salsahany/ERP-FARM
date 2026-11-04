@@ -66,8 +66,31 @@
                             <div class="col-md-6 col-xs-12">
                                 <div class="input-group">
                                     <span class="input-group-addon"><span class="fa fa-money"></span></span>
-                                    <input type="number" class="form-control" name="harga_per_butir" placeholder="Contoh: 1500" required>
+                                    <input type="number" class="form-control" name="harga_per_butir" id="harga_per_butir" placeholder="Contoh: 1500" required>
                                 </div>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <div class="form-group">
+                            <label class="col-md-3 col-xs-12 control-label">Total Harga (Rp)</label>
+                            <div class="col-md-6 col-xs-12">
+                                <div class="input-group">
+                                    <span class="input-group-addon"><span class="fa fa-calculator"></span></span>
+                                    <input type="text" class="form-control" id="total_harga_display" readonly style="font-weight:bold; color:#074e7a;">
+                                </div>
+                                <span class="help-block">Dihitung otomatis (Jumlah × Harga)</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-md-3 col-xs-12 control-label">Uang Muka / Dibayar (Rp)</label>
+                            <div class="col-md-6 col-xs-12">
+                                <div class="input-group">
+                                    <span class="input-group-addon"><span class="fa fa-credit-card"></span></span>
+                                    <input type="number" class="form-control" name="jumlah_dibayar" id="jumlah_dibayar" placeholder="Kosongkan jika Hutang penuh, isi Total jika Lunas">
+                                </div>
+                                <span class="help-block text-danger">Jika nominal dibayar <b>kurang dari Total Harga</b>, status otomatis menjadi <b>HUTANG</b>.</span>
                             </div>
                         </div>
 
@@ -135,6 +158,25 @@ $(document).ready(function() {
     
     // Trigger once on load
     $('select[name="jenis_telur"]').trigger('change');
+
+    // Kalkulasi Total
+    function kalkulasiTotal() {
+        var jml = parseInt($('input[name="jumlah_butir"]').val()) || 0;
+        var hrg = parseInt($('#harga_per_butir').val()) || 0;
+        var total = jml * hrg;
+        
+        $('#total_harga_display').val('Rp ' + total.toLocaleString('id-ID'));
+        $('#jumlah_dibayar').attr('placeholder', 'Total: Rp ' + total.toLocaleString('id-ID') + ' (Kosongkan jika ngutang penuh)');
+    }
+
+    $('input[name="jumlah_butir"], #harga_per_butir').on('input change', function() {
+        kalkulasiTotal();
+    });
+
+    // Panggil saat ajax harga selesai
+    $(document).ajaxStop(function () {
+        kalkulasiTotal();
+    });
 });
 </script>
 

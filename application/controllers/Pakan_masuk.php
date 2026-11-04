@@ -35,6 +35,7 @@ class Pakan_masuk extends MY_Controller
             $update_stok->updateStok();
             // $update_stok->update_stok();
             $this->session->set_flashdata('success', 'Berhasil ditambahkan!');
+            redirect('pakan_masuk');
         }
 
         $this->load->view("pakan_masuk/tambah",$data);
@@ -55,6 +56,7 @@ class Pakan_masuk extends MY_Controller
             $pakan_masuk->update();
             $update_stok->ubahStok();
             $this->session->set_flashdata('success', 'Berhasil diubah!');
+            redirect('pakan_masuk');
         }
         $data["suppliers"]=$this->Pakan_masuk_model->get_supplier();
         $data["merks"]=$this->Pakan_masuk_model->getMerk();
@@ -64,13 +66,45 @@ class Pakan_masuk extends MY_Controller
         $this->load->view("pakan_masuk/ubah",$data);
     }
 
+    public function bayar_cicilan()
+    {
+        $id_input = $this->input->post('id_input');
+        $nominal_bayar = (int)$this->input->post('nominal_bayar');
+        $tgl_pembayaran = $this->input->post('tgl_pembayaran');
+        $keterangan = $this->input->post('keterangan');
+
+        if (!$id_input || $nominal_bayar <= 0 || empty($tgl_pembayaran)) {
+            $this->session->set_flashdata('error', 'Data pembayaran tidak lengkap atau nominal tidak valid.');
+            redirect('pakan_masuk');
+            return;
+        }
+
+        $result = $this->Pakan_masuk_model->bayarCicilan($id_input, $nominal_bayar, $tgl_pembayaran, $keterangan);
+
+        if ($result['status']) {
+            $this->session->set_flashdata('success', $result['msg']);
+        } else {
+            $this->session->set_flashdata('error', $result['msg']);
+        }
+        
+        redirect('pakan_masuk');
+    }
+
+    public function get_riwayat_cicilan_ajax($id_input)
+    {
+        $riwayat = $this->Pakan_masuk_model->getRiwayatCicilan($id_input);
+        header('Content-Type: application/json');
+        echo json_encode($riwayat);
+    }
+
     function hapus_transaksi(){
         $id_input=$this->input->post('id_input');
         $jumlah=$this->input->post('jumlah');
-        $tgl_update=$this->input->post('tgl_update');
         $merk=$this->input->post('merk');
+        
+        // Reverse stock before deleting (pakan masuk = stok ditambah, jadi hapus = stok dikurangi)
+        $this->Pakan_masuk_model->updateStok_keluar($jumlah, $merk);
         $data=$this->Pakan_masuk_model->hapus_transaksi($id_input);
-        // $data=$this->Pakan_masuk_model->updateStok_keluar($jumlah,$tgl_update,$merk);
         echo json_encode($data);
     }
 
@@ -79,8 +113,6 @@ class Pakan_masuk extends MY_Controller
         $jml=$this->input->get('jumlah');
         $merks=$this->input->get('merk');
         $tgl_updates=$this->input->get('tgl_update');
-        // if (!isset($id)) show_404();
-        // $this->Pakan_masuk_model->updateStok_keluar($jumlah,$merk,$tgl_update);
 
         if ($this->Pakan_masuk_model->updateStok_keluar($jml,$merks,$tgl_updates)) {   
             redirect(site_url('pakan_masuk'));
@@ -90,6 +122,13 @@ class Pakan_masuk extends MY_Controller
     public function hapus($id=null)
     {
         if (!isset($id)) show_404();
+        
+        // Fetch record first to get jumlah & merk for stock reversal
+        $record = $this->Pakan_masuk_model->getById($id);
+        if ($record) {
+            // Pakan masuk = stok ditambah, jadi hapus = stok harus dikurangi
+            $this->Pakan_masuk_model->updateStok_keluar($record->jumlah, $record->merk);
+        }
         
         if ($this->Pakan_masuk_model->delete($id)) {   
             redirect(site_url('pakan_masuk'));

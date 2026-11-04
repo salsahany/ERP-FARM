@@ -38,6 +38,17 @@ class Penjualan_grosir extends MY_Controller
             
             // Calculate Total: Butir * Harga
             $total_harga = $jumlah_butir * $harga_per_butir;
+            
+            // Tangkap Jumlah Dibayar (DP), default 0 jika kosong
+            $jumlah_dibayar = (int)$this->input->post('jumlah_dibayar');
+            
+            // Validasi DP tidak boleh lebih dari total
+            if ($jumlah_dibayar > $total_harga) {
+                $jumlah_dibayar = $total_harga;
+            }
+            
+            $sisa_tagihan = $total_harga - $jumlah_dibayar;
+            $status_pembayaran = ($sisa_tagihan <= 0) ? 'Lunas' : 'Hutang';
 
             $data = [
                 'tgl_penjualan' => $this->input->post('tgl_penjualan'),
@@ -45,22 +56,58 @@ class Penjualan_grosir extends MY_Controller
                 'jenis_telur' => $this->input->post('jenis_telur'),
                 'jumlah_butir' => $jumlah_butir,
                 'harga_per_butir' => $harga_per_butir,
-                'total_harga' => $total_harga
+                'total_harga' => $total_harga,
+                'jumlah_dibayar' => $jumlah_dibayar,
+                'sisa_tagihan' => $sisa_tagihan,
+                'status_pembayaran' => $status_pembayaran
             ];
 
-            if ($this->Penjualan_grosir_model->add($data)) {
+            $result = $this->Penjualan_grosir_model->add($data);
+
+            if ($result['status'] === true) {
                 // Trigger Stock Recalculation
                 $this->load->model('Stok_telur_model');
                 $this->Stok_telur_model->recalculateStock($this->input->post('tgl_penjualan'));
 
                 $this->session->unset_userdata('error');
-                $this->session->set_flashdata('success', 'Berhasil disimpan');
+                $this->session->set_flashdata('success', $result['msg']);
                 redirect('penjualan_grosir');
             } else {
-                $this->session->set_flashdata('error', 'Gagal disimpan');
+                $this->session->set_flashdata('error', $result['msg']);
                 redirect('penjualan_grosir/add');
             }
         }
+    }
+
+    public function bayar_cicilan()
+    {
+        $id_grosir = $this->input->post('id_grosir');
+        $nominal_bayar = (int)$this->input->post('nominal_bayar');
+        $tgl_pembayaran = $this->input->post('tgl_pembayaran');
+        $keterangan = $this->input->post('keterangan');
+
+        if (!$id_grosir || $nominal_bayar <= 0 || empty($tgl_pembayaran)) {
+            $this->session->set_flashdata('error', 'Data pembayaran tidak lengkap atau nominal tidak valid.');
+            redirect('penjualan_grosir');
+            return;
+        }
+
+        $result = $this->Penjualan_grosir_model->bayarCicilan($id_grosir, $nominal_bayar, $tgl_pembayaran, $keterangan);
+
+        if ($result['status']) {
+            $this->session->set_flashdata('success', $result['msg']);
+        } else {
+            $this->session->set_flashdata('error', $result['msg']);
+        }
+        
+        redirect('penjualan_grosir');
+    }
+
+    public function get_riwayat_cicilan_ajax($id_grosir)
+    {
+        $riwayat = $this->Penjualan_grosir_model->getRiwayatCicilan($id_grosir);
+        header('Content-Type: application/json');
+        echo json_encode($riwayat);
     }
 
     public function get_harga_ajax()

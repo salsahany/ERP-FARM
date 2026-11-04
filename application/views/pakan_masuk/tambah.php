@@ -7,12 +7,8 @@
 			<div class="card-header">
 				<a href="<?php echo site_url('pakan_masuk') ?>"><i class="fa fa-arrow-left"></i> Kembali</a>
 			</div>
-			<?php if ($this->session->flashdata('success')): ?>
-				<div class="alert alert-success" role="alert">
-					<?php echo $this->session->flashdata('success'); ?>
-				</div>
-			<?php endif; ?>
-			<form id="jvalidate" action="<?php base_url('pakan_masuk/tambah') ?>" method="post" class="form-horizontal">
+
+			<form id="jvalidate" action="<?php echo base_url('pakan_masuk/tambah') ?>" method="post" class="form-horizontal">
 				<div class="panel panel-default">
 					<div class="panel-heading">
 						<h3 class="panel-title"><strong>Tambah</strong> Data Pengeluaran</h3>
@@ -86,10 +82,21 @@
 								<label class="col-md-3 col-xs-12 control-label">Total Harga</label>
 								<div class="col-md-6 col-xs-12">
 									<div class="input-group">
-										<span class="input-group-addon"><span class="fa fa-pencil"></span></span>
-										<input type="text" id="total" class="form-control" name="total_harga" readonly />
+										<span class="input-group-addon"><span class="fa fa-calculator"></span></span>
+										<input type="text" id="total" class="form-control" name="total_harga" readonly style="font-weight:bold; color:#074e7a;" />
 									</div>
-									<span class="help-block">Total harga pakan</span>
+									<span class="help-block">Dihitung otomatis (Jumlah × Harga)</span>
+								</div>
+							</div>
+
+							<div class="form-group">
+								<label class="col-md-3 col-xs-12 control-label">Uang Muka / Dibayar (Rp)</label>
+								<div class="col-md-6 col-xs-12">
+									<div class="input-group">
+										<span class="input-group-addon"><span class="fa fa-credit-card"></span></span>
+										<input type="number" class="form-control" name="jumlah_dibayar" id="jumlah_dibayar" placeholder="Kosongkan jika Hutang penuh, isi Total jika Lunas">
+									</div>
+									<span class="help-block text-danger">Jika nominal dibayar <b>kurang dari Total Harga</b>, status otomatis menjadi <b>HUTANG</b>.</span>
 								</div>
 							</div>
 
@@ -179,7 +186,10 @@
 		let num1 = document.getElementsByName("jumlah")[0].value;
 		let num2 = document.getElementsByName("harga")[0].value;
 		let sum = Number(num1) * Number(num2);
-		document.getElementsByName("total_harga")[0].value = sum;
+		document.getElementById("total").value = sum;
+		
+		let formatted = new Intl.NumberFormat('id-ID').format(sum);
+		document.getElementById("jumlah_dibayar").setAttribute("placeholder", "Total: Rp " + formatted + " (Kosongkan jika ngutang penuh)");
 	}
 
 	//Tambah Merk

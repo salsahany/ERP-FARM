@@ -2,6 +2,39 @@
 <!-- PAGE CONTENT WRAPPER -->
 <div class="page-content-wrap">
 
+	<!-- START KPI WIDGETS (HDP & FCR) -->
+	<div class="row">
+		<div class="col-md-6">
+			<div class="widget widget-success widget-item-icon" style="background:#27ae60;">
+				<div class="widget-item-left">
+					<span class="fa fa-line-chart" style="color:white;"></span>
+				</div>
+				<div class="widget-data" style="color:white;">
+					<div class="widget-int num-count">
+						<?= isset($avg_kpi->avg_hdp) ? number_format($avg_kpi->avg_hdp, 2) : '0' ?> %
+					</div>
+					<div class="widget-title">Average HDP (Hen Day Production)</div>
+					<div class="widget-subtitle" style="color:#e8f8f5;">Rata-rata 7 Hari Terakhir</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-6">
+			<div class="widget widget-info widget-item-icon" style="background:#2980b9;">
+				<div class="widget-item-left">
+					<span class="fa fa-balance-scale" style="color:white;"></span>
+				</div>
+				<div class="widget-data" style="color:white;">
+					<div class="widget-int num-count">
+						<?= isset($avg_kpi->avg_fcr) ? number_format($avg_kpi->avg_fcr, 2) : '0' ?>
+					</div>
+					<div class="widget-title">Average FCR (Feed Conversion Ratio)</div>
+					<div class="widget-subtitle" style="color:#ebf5fb;">Rata-rata 7 Hari Terakhir (Ideal: < 2.0)</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- END KPI WIDGETS -->
+
 	<!-- START WIDGETS -->
 	<div class="row">
 		<div class="col-md-3">

@@ -15,14 +15,14 @@ class Otentikasi extends CI_Controller{
 
 	function aksi_login(){
 		$username = $this->input->post('username');
-		$password = md5($this->input->post('password'));
+		$password = $this->input->post('password');
 		$user = $this->Otentikasi_model->get($username);
 		
 		if(empty($user)){
 			$this->session->set_flashdata('message', 'Username tidak ditemukan');
 			redirect('otentikasi');
 		}else{
-			if($password == $user->password){
+			if(password_verify($password, $user->password)){
 				// Logika Owner (Level 0) bisa mengakses semua cabang (id_cabang default NULL atau handling khusus)
 				// Jika Level != 0, maka id_cabang diambil dari user
 				

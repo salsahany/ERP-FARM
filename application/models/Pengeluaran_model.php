@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Pengeluaran_model extends CI_Model {
 
-    public function getAllPengeluaran($limit = 100, $offset = 0)
+    public function getAllPengeluaran($limit = 1000, $offset = 0)
     {
         $this->db->select('tbl_pengeluaran_operasional.*, tbl_supplier.nama as nama_supplier');
         $this->db->from('tbl_pengeluaran_operasional');

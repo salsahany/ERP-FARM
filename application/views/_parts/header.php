@@ -78,6 +78,41 @@
 			font-weight: 500;
 		}
 
+		/* ========================================
+		   RESPONSIVE FIXES
+		   ======================================== */
+		.widget .widget-int.num-count, .widget .widget-int {
+			word-wrap: break-word;
+			overflow-wrap: break-word;
+			font-size: clamp(16px, 4vw, 24px) !important;
+			line-height: 1.2 !important;
+		}
+		
+		@media (max-width: 1024px) {
+			.x-navigation.x-navigation-horizontal {
+				z-index: 1000;
+			}
+			.x-navigation li.xn-icon-button {
+				display: block;
+			}
+			.page-sidebar {
+				z-index: 1001;
+			}
+			/* Pastikan menu samping bisa di-scroll di HP HANYA saat dibuka */
+			.page-sidebar .x-navigation.x-navigation-open {
+				max-height: 100vh !important;
+				overflow-y: auto !important;
+				padding-bottom: 50px !important;
+			}
+			/* Perbaiki ukuran widget angka di HP */
+			.widget .widget-int {
+				font-size: 18px !important;
+				word-wrap: break-word !important;
+			}
+			.widget .widget-title {
+				font-size: 12px !important;
+			}
+		}
 	</style>
 	<!-- EOF CSS INCLUDE -->
 </head>
@@ -99,7 +134,7 @@
 			<!-- START X-NAVIGATION -->
 			<ul class="x-navigation">
 				<li class="xn-logo ">
-					<a href="#" class="x-navigation-control"></a>
+					<a href="#" class="x-navigation-control" style="color: white; font-size: 24px; text-align: center; line-height: 50px;"><span class="fa fa-bars"></span></a>
 				</li>
 				<li class="xn-profile">
 					<a href="#" class="profile-mini">
@@ -147,14 +182,12 @@
 							<li <?php if ($this->uri->segment(1) == "ayam") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('ayam/'); ?>"><span class="fa fa-twitter"></span> Ayam</a></li>
-							<?php /* HIDDEN: Supplier & Pakan
 							<li <?php if ($this->uri->segment(1) == "supplier") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('supplier/'); ?>"><span class="fa fa-users"></span> Supplier</a></li>
 							<li <?php if ($this->uri->segment(1) == "pakan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pakan/'); ?>"><span class="fa fa-bitbucket"></span> Pakan</a></li>
-							*/ ?>
 							<li <?php if ($this->uri->segment(1) == "stok_telur") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('stok_telur/'); ?>"><span class="fa fa-bitbucket"></span> Stok Telur (Gudang)</a></li>
@@ -188,7 +221,6 @@
                             <li <?php if ($this->uri->segment(1) == "kasbon") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('kasbon/'); ?>"><span class="fa"></span> Data Kasbon</a></li>
-							<?php /* HIDDEN: Vitamin Masuk, Pemakaian Vitamin, Pakan Masuk, Beri Pakan
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "vitamin_masuk" && $url_aktif2 !== "laporan") {
@@ -209,7 +241,6 @@
 								if ($url_aktif == "pakan_harian" && $url_aktif2 !== "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pakan_harian/'); ?>"><span class="fa fa-bitbucket"></span> Beri Pakan</a></li>
-							*/ ?>
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "telur" && $url_aktif2 !== "laporan") {
@@ -247,7 +278,6 @@
 								if ($url_aktif == "ayam_masuk" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('ayam_masuk/laporan'); ?>"><span class="fa fa-bitbucket"></span> Ayam Masuk</a></li>
-							<?php /* HIDDEN: Laporan Pakan Masuk & Beri Pakan
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "pakan_masuk" && $url_aktif2 == "laporan") {
@@ -258,7 +288,6 @@
 								if ($url_aktif == "pakan_harian" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pakan_harian/laporan'); ?>"><span class="fa fa-bitbucket"></span> Beri Pakan</a></li>
-							*/ ?>
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "telur" && $url_aktif2 == "laporan") {
@@ -279,6 +308,12 @@
 								if ($url_aktif == "gaji" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('gaji/laporan'); ?>"><span class="fa fa-file-text"></span>Penggajian Karyawan   </a></li>
+							<li <?php if ($this->uri->segment(1) == "laporan_pl") { echo 'class="active"'; } ?>>
+								<a href="<?= base_url('laporan_pl'); ?>">
+									<span class="fa fa-bar-chart"></span>
+									<strong>Laba-Rugi (P&L)</strong>
+								</a>
+							</li>
 						</ul>
 					</li>
 				<?php endif; ?>
@@ -303,7 +338,6 @@
 							<li <?php if ($this->uri->segment(1) == "ayam") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('ayam/'); ?>"><span class="fa fa-twitter"></span> Data Ayam</a></li>
-							<?php /* HIDDEN: Supplier, Pakan, Vitamin
 							<li <?php if ($this->uri->segment(1) == "supplier") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('supplier/'); ?>"><span class="fa fa-users"></span> Data Supplier</a></li>
@@ -313,7 +347,6 @@
 							<li <?php if ($this->uri->segment(1) == "vitamin") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('vitamin/'); ?>"><span class="fa fa-bitbucket"></span> Data Vitamin</a></li>
-							*/ ?>
 							<li <?php if ($this->uri->segment(1) == "doc") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('doc/'); ?>"><span class="fa fa-twitter"></span> Data DOC</a></li>
@@ -344,7 +377,6 @@
                             <li <?php if ($this->uri->segment(1) == "pengeluaran") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pengeluaran/'); ?>"><span class="fa fa-credit-card"></span> Pengeluaran</a></li>
-							<?php /* HIDDEN: Vitamin Masuk, Pemakaian Vitamin, Pakan Masuk, Beri Pakan
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "vitamin_masuk" && $url_aktif2 !== "laporan") {
@@ -365,7 +397,6 @@
 								if ($url_aktif == "pakan_harian" && $url_aktif2 !== "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pakan_harian/'); ?>"><span class="fa fa-bitbucket"></span> Beri Pakan</a></li>
-							*/ ?>
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "telur" && $url_aktif2 !== "laporan") {
@@ -403,7 +434,6 @@
 								if ($url_aktif == "ayam_masuk" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('ayam_masuk/laporan'); ?>"><span class="fa fa-bitbucket"></span> Ayam Masuk</a></li>
-							<?php /* HIDDEN: Laporan Pakan Masuk & Beri Pakan
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "pakan_masuk" && $url_aktif2 == "laporan") {
@@ -414,7 +444,6 @@
 								if ($url_aktif == "pakan_harian" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('pakan_harian/laporan'); ?>"><span class="fa fa-bitbucket"></span> Beri Pakan</a></li>
-							*/ ?>
 							<li <?php $url_aktif = $this->uri->segment(1);
 								$url_aktif2 = $this->uri->segment(2);
 								if ($url_aktif == "telur" && $url_aktif2 == "laporan") {
@@ -435,6 +464,12 @@
 								if ($url_aktif == "gaji" && $url_aktif2 == "laporan") {
 									echo 'class="active"';
 								} ?>><a href="<?= base_url('gaji/laporan'); ?>"><span class="fa fa-file-text"></span> Laporan Gaji</a></li>
+							<li <?php if ($this->uri->segment(1) == "laporan_pl") { echo 'class="active"'; } ?>>
+								<a href="<?= base_url('laporan_pl'); ?>">
+									<span class="fa fa-bar-chart"></span>
+									<strong>Laba-Rugi (P&L)</strong>
+								</a>
+							</li>
 						</ul>
 					</li>
 				<?php endif; ?>

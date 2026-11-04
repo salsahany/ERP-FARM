@@ -65,9 +65,11 @@ class Pakan_harian_model extends CI_Model
 
     public function updateStok_keluar()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_pakan SET stok = stok - $post[jumlah], tgl_update = '$post[tgl_update]' WHERE merk = '$post[merk]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('stok', 'stok - ' . (int)$post['jumlah'], FALSE);
+        $this->db->set('tgl_update', $post['tgl_update']);
+        $this->db->where('merk', $post['merk']);
+        return $this->db->update('tbl_pakan');
     }
 
     public function ubahStok()
@@ -77,11 +79,28 @@ class Pakan_harian_model extends CI_Model
             return $query;
     }
 
-    public function ubahStok_keluar()
+    public function ubahStok_edit()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_pakan SET stok = stok + $post[fix_jml], tgl_update = '$post[tgl_update]' WHERE merk = '$post[merk]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('stok', 'stok + ' . (int)$post['fix_jml'] . ' - ' . (int)$post['jumlah'], FALSE);
+        $this->db->set('tgl_update', $post['tgl_update']);
+        $this->db->where('merk', $post['merk']);
+        return $this->db->update('tbl_pakan');
+    }
+
+    public function refundStok($jumlah, $merk)
+    {
+        $this->db->set('stok', 'stok + ' . (int)$jumlah, FALSE);
+        $this->db->where('merk', $merk);
+        return $this->db->update('tbl_pakan');
+    }
+
+    public function getStokPakan($merk)
+    {
+        $this->db->select('stok');
+        $this->db->where('merk', $merk);
+        $result = $this->db->get('tbl_pakan')->row();
+        return $result ? $result->stok : 0;
     }
 
     public function simpan()

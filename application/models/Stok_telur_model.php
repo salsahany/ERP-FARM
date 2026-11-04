@@ -206,4 +206,30 @@ class Stok_telur_model extends CI_Model
             $this->db->insert($this->_table, $data);
         }
     }
+
+    /**
+     * Get latest stock per egg type (for card visualization)
+     */
+    public function getLatestStockPerJenis()
+    {
+        $jenis_list = ['TB', 'TM', 'KS', 'TR'];
+        $result = [];
+
+        foreach ($jenis_list as $jenis) {
+            $this->db->where('jenis_telur', $jenis);
+            $this->db->order_by('tanggal', 'DESC');
+            $this->db->limit(1);
+            $row = $this->db->get($this->_table)->row();
+
+            $result[$jenis] = (object)[
+                'jenis_telur' => $jenis,
+                'stok_akhir' => $row ? $row->stok_akhir : 0,
+                'tanggal' => $row ? $row->tanggal : '-',
+                'produksi_harian' => $row ? $row->produksi_harian : 0,
+                'penjualan_harian' => $row ? $row->penjualan_harian : 0,
+            ];
+        }
+
+        return $result;
+    }
 }

@@ -27,16 +27,30 @@
                             <thead>
                                 <tr>
                                     <th>Tanggal</th>
-                                    <th>Total Penjualan (Rp)</th>
-                                    <th>Total Telur Retak (Rp)</th>
+                                    <th>Total Normal (Rp)</th>
+                                    <th>Total Retak (Rp)</th>
+                                    <th>Total Medium (Rp)</th>
+                                    <th>Total Kecil (Rp)</th>
+                                    <th>Total Pcs Terjual</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($penjualan as $p): ?>
                                     <tr>
-                                        <td><?php echo $p->tgl_penjualan ?></td>
+                                        <td><?php echo date('d M Y', strtotime($p->tgl_penjualan)) ?></td>
                                         <td><?php echo 'Rp ' . number_format($p->total_rp, 0, ',', '.') ?></td>
                                         <td><?php echo 'Rp ' . number_format($p->total_retak_rp, 0, ',', '.') ?></td>
+                                        <td><?php echo 'Rp ' . number_format($p->total_tm_rp, 0, ',', '.') ?></td>
+                                        <td><?php echo 'Rp ' . number_format($p->total_ks_rp, 0, ',', '.') ?></td>
+                                        <td>
+                                            <?php if ($p->total_pcs > 0): ?>
+                                                <span data-toggle="tooltip" data-placement="left" title="N: <?= $p->pcs_normal ?> | R: <?= $p->pcs_retak ?> | TM: <?= $p->pcs_tm ?> | KS: <?= $p->pcs_ks ?>" style="cursor:help; border-bottom:1px dotted #000;">
+                                                    <b><?php echo number_format($p->total_pcs, 0, ',', '.') ?></b> butir
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="text-muted">Tidak tercatat</span>
+                                            <?php endif; ?>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>

@@ -8,10 +8,10 @@ class Penjualan_eceran_model extends CI_Model
      * Get all data with pagination support
      * OPTIMIZED: Added limit and specific column selection
      */
-    public function getAll($limit = 50, $offset = 0)
+    public function getAll($limit = 1000, $offset = 0)
     {
         // Select specific columns
-        $this->db->select('id_eceran, tgl_penjualan, total_rp, total_retak_rp, total_tm_rp, total_ks_rp');
+        $this->db->select('id_eceran, tgl_penjualan, total_rp, total_retak_rp, total_tm_rp, total_ks_rp, pcs_normal, pcs_tm, pcs_ks, pcs_retak, total_pcs');
         $this->db->order_by('tgl_penjualan', 'DESC');
         $this->db->limit($limit, $offset);
         return $this->db->get($this->_table)->result();
@@ -30,9 +30,6 @@ class Penjualan_eceran_model extends CI_Model
         // Start Transaction
         $this->db->trans_start();
 
-        // 1. Insert Sales Data
-        $this->db->insert($this->_table, $data);
-
         // 2. Calculate & Reduce Stock
         // Get Prices
         $this->load->model('Harga_telur_model');
@@ -45,12 +42,12 @@ class Penjualan_eceran_model extends CI_Model
         $qty_retak = 0;
 
         // Calculate quantity for Normal Eggs (TE)
-        if ($harga_te && $harga_te->Harga_Satuan_Butir > 0 && $data['total_rp'] > 0) {
+        if ($harga_te && $harga_te->Harga_Satuan_Butir > 0 && isset($data['total_rp']) && $data['total_rp'] > 0) {
             $qty_normal = floor($data['total_rp'] / $harga_te->Harga_Satuan_Butir);
         }
 
         // Calculate quantity for Cracked Eggs (TR)
-        if ($harga_tr && $harga_tr->Harga_Satuan_Butir > 0 && $data['total_retak_rp'] > 0) {
+        if ($harga_tr && $harga_tr->Harga_Satuan_Butir > 0 && isset($data['total_retak_rp']) && $data['total_retak_rp'] > 0) {
             $qty_retak = floor($data['total_retak_rp'] / $harga_tr->Harga_Satuan_Butir);
         }
 
@@ -69,8 +66,25 @@ class Penjualan_eceran_model extends CI_Model
         }
 
         $total_qty_to_reduce = $qty_normal + $qty_retak + $qty_tm + $qty_ks;
+        
+        // Populate data with pcs
+        $data['pcs_normal'] = $qty_normal;
+        $data['pcs_retak'] = $qty_retak;
+        $data['pcs_tm'] = $qty_tm;
+        $data['pcs_ks'] = $qty_ks;
+        $data['total_pcs'] = $total_qty_to_reduce;
+
+        // 1. Insert Sales Data
+        $this->db->insert($this->_table, $data);
 
         if ($total_qty_to_reduce > 0) {
+             // 0. Cek Stok Terlebih Dahulu
+             $stok_db = $this->db->get('tbl_telur')->row();
+             if (!$stok_db || $stok_db->jumlah < $total_qty_to_reduce) {
+                 $this->db->trans_rollback();
+                 return ['status' => false, 'msg' => 'Stok telur tidak mencukupi! Estimasi penjualan eceran butuh ' . $total_qty_to_reduce . ' butir, sisa stok: ' . ($stok_db ? $stok_db->jumlah : 0) . ' butir.'];
+             }
+
              // Reduce Stock in tbl_telur
              $est_weight_kg = $total_qty_to_reduce / 16; 
              
@@ -80,7 +94,11 @@ class Penjualan_eceran_model extends CI_Model
         }
 
         $this->db->trans_complete();
-        return $this->db->trans_status();
+        
+        if ($this->db->trans_status() === FALSE) {
+            return ['status' => false, 'msg' => 'Terjadi kesalahan sistem saat menyimpan data.'];
+        }
+        return ['status' => true, 'msg' => 'Berhasil disimpan'];
     }
 
     // --- REPORTING METHODS ---

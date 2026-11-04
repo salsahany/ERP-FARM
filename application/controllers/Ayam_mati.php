@@ -30,10 +30,16 @@ class Ayam_mati extends MY_Controller
         $data["jenis_ayam"]=$this->Ayam_mati_model->getJenisAyam();
 
         if ($validation->run()) {
-            $ayam_mati->simpan();
-            $ayam_mati->updateKandang();
-            $ayam_mati->updateAyam();
-            $this->session->set_flashdata('success', 'Berhasil ditambahkan!');
+            $post = $this->input->post();
+            $stok = $ayam_mati->getKandangStock($post['id_kandang']);
+            if ($post['jumlah'] <= $stok) {
+                $ayam_mati->simpan();
+                $ayam_mati->updateKandang();
+                $ayam_mati->updateAyam();
+                $this->session->set_flashdata('success', 'Berhasil ditambahkan!');
+            } else {
+                $this->session->set_flashdata('error', 'Jumlah mati melebihi stok ayam di kandang!');
+            }
         }
 
         $this->load->view("ayam_mati/tambah",$data);
@@ -50,8 +56,8 @@ class Ayam_mati extends MY_Controller
 
         if ($validation->run()) {
             $ayam_mati->update();
-            $ayam_mati->ubahStok_keluar();
-            $ayam_mati->ubahStok_Ayam();
+            $ayam_mati->ubahStok_kandang_edit();
+            $ayam_mati->ubahStok_ayam_edit();
             $this->session->set_flashdata('success', 'Berhasil diubah!');
         }
         $data["suppliers"]=$this->Ayam_mati_model->get_supplier();
@@ -66,6 +72,12 @@ class Ayam_mati extends MY_Controller
     {
         if (!isset($id)) show_404();
         
+        $ayam_mati_record = $this->Ayam_mati_model->getById($id);
+        if ($ayam_mati_record) {
+            $this->Ayam_mati_model->reverseKandang($ayam_mati_record->jumlah, $ayam_mati_record->id_kandang);
+            $this->Ayam_mati_model->reverseAyam($ayam_mati_record->jumlah, $ayam_mati_record->jenis);
+        }
+
         if ($this->Ayam_mati_model->delete($id)) {
             redirect(site_url('ayam_mati'));
         }

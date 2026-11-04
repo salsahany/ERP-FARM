@@ -83,6 +83,12 @@ class Telur extends MY_Controller
         $existing = $this->Telur_model->getById($id);
         $tgl_input = $existing ? $existing->tgl_input : date('Y-m-d');
         
+        if ($existing) {
+            $this->db->set('berat', 'GREATEST(0, berat - ' . (float)$existing->berat_kg . ')', FALSE);
+            $this->db->set('jumlah', 'GREATEST(0, jumlah - ' . (int)$existing->kalkulasi_butir . ')', FALSE);
+            $this->db->update('tbl_telur');
+        }
+
         if ($this->Telur_model->delete($id)) {
             // Trigger Stock Recalculation
             $this->load->model('Stok_telur_model');

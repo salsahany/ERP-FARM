@@ -67,6 +67,9 @@ class Overview extends MY_Controller
         $komposisiPengeluaran = $this->Overview_model->getPengeluaranComposition()->result();
         $data['komposisi_pengeluaran'] = json_encode(!empty($komposisiPengeluaran) ? $komposisiPengeluaran : []);
 
+        // KPI
+        $data['avg_kpi'] = $this->Overview_model->getAverageKPI();
+
 		$this->load->view('overview', $data);
 	}
 }

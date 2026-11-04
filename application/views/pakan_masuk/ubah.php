@@ -7,14 +7,9 @@
                     <div class="card-header">
 						<a href="<?php echo site_url('pakan_masuk') ?>"><i class="fa fa-arrow-left"></i> Kembali</a>
                     </div>
-                    <?php if ($this->session->flashdata('success')): ?>
-                    <div class="alert alert-success" role="alert">
-                        <?php echo $this->session->flashdata('success'); ?>
-                    </div>
-                    <?php endif; ?>
-                        <form action="<?php base_url('pakan_masuk/ubah') ?>" method="post" class="form-horizontal">
+			<form action="<?php echo base_url('pakan_masuk/ubah') ?>" method="post" class="form-horizontal">
 
-                        <input type="hidden" name="id" value="<?php echo $pakan_masuk->id_input?>" />
+				<input type="hidden" name="id" value="<?php echo $pakan_masuk->id_input?>" />
                         <?php date_default_timezone_set('Asia/Jakarta'); ?>
                                 <input type="hidden" class="form-control" value="<?= date('Y-m-d H:i:s'); ?>" name="tgl_update">
                                 <input type="hidden" class="form-control" value="<?= $pakan_masuk->jumlah ?>" name="old_jml">

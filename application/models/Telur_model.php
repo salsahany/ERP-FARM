@@ -21,6 +21,7 @@ class Telur_model extends CI_Model
     public $berat_kg;
     public $total;
     public $persentase;
+    public $fcr;
     public $obat;
     public $pakan;
     public $est_fi;
@@ -84,16 +85,18 @@ class Telur_model extends CI_Model
 
     public function updateTelur()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_telur SET berat = berat + $post[jumlah], jumlah = '$post[telur_sehat]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('berat', 'berat + ' . (float)$post['jumlah'], FALSE);
+        $this->db->set('jumlah', 'jumlah + ' . (int)$post['telur_sehat'], FALSE);
+        return $this->db->update('tbl_telur');
     }
 
     public function ubahStok()
     {
-            $post = $this->input->post();
-            $query = $this->db->query("UPDATE tbl_telur SET berat = berat - $post[fix_jml], jumlah = '$post[fix_sehat]'");
-            return $query;
+        $post = $this->input->post();
+        $this->db->set('berat', 'GREATEST(0, berat - ' . (float)$post['fix_jml'] . ' + ' . (float)$post['berat_kg'] . ')', FALSE);
+        $this->db->set('jumlah', 'GREATEST(0, jumlah - ' . (int)$post['fix_kalkulasi'] . ' + ' . (int)$post['kalkulasi_butir'] . ')', FALSE);
+        return $this->db->update('tbl_telur');
     }
 
     public function simpan()
@@ -119,13 +122,30 @@ class Telur_model extends CI_Model
     $this->est_fi = $post["est_fi"];
     $this->mandi = $post["mandi"];
     
-    // Karena properti 'total' dan 'persentase' belum ada di form,
-    // kita bisa beri nilai default agar tidak error saat insert.
-    $this->total = 0; 
-    $this->persentase = 0;
+    // KALKULASI KPI: HDP (Hen Day Production) & FCR (Feed Conversion Ratio)
+    $this->total = $post["total"] ?? 0;
+    
+    // HDP = (Jumlah Telur / Populasi) * 100%
+    $populasi_hidup = (int)$this->populasi;
+    $jumlah_telur = (int)$this->kalkulasi_butir;
+    if ($populasi_hidup > 0) {
+        $this->persentase = round(($jumlah_telur / $populasi_hidup) * 100, 2);
+    } else {
+        $this->persentase = 0;
+    }
+
+    // FCR = Total Pakan (kg) / Total Berat Telur (kg)
+    $pakan_kg = (float)$this->pakan;
+    $berat_telur = (float)$this->berat_kg;
+    if ($berat_telur > 0) {
+        $this->fcr = round($pakan_kg / $berat_telur, 2);
+    } else {
+        $this->fcr = 0;
+    }
 
     // Update Stock (tbl_telur)
-    $this->db->set('berat', 'berat + ' . $this->berat_kg, FALSE);
+    $this->db->set('berat', 'berat + ' . (float)$this->berat_kg, FALSE);
+    $this->db->set('jumlah', 'jumlah + ' . (int)$this->kalkulasi_butir, FALSE);
     $this->db->update('tbl_telur');
 
     return $this->db->insert($this->_table, $this);
@@ -134,6 +154,15 @@ class Telur_model extends CI_Model
     public function update()
     {
     $post = $this->input->post();
+    
+    // Kalkulasi HDP & FCR saat edit
+    $populasi_hidup = (int)$post["populasi"];
+    $jumlah_telur = (int)$post["kalkulasi_butir"];
+    $persentase = ($populasi_hidup > 0) ? round(($jumlah_telur / $populasi_hidup) * 100, 2) : 0;
+    
+    $pakan_kg = (float)$post["pakan"];
+    $berat_telur = (float)$post["berat_kg"];
+    $fcr = ($berat_telur > 0) ? round($pakan_kg / $berat_telur, 2) : 0;
 
     // Siapkan semua data dari form untuk diupdate
     $data = [
@@ -149,9 +178,11 @@ class Telur_model extends CI_Model
         'telur_tm'        => htmlspecialchars($post["telur_tm"], ENT_QUOTES),
         'telur_ks'        => htmlspecialchars($post["telur_ks"], ENT_QUOTES),
         'telur_putih'     => htmlspecialchars($post["telur_putih"], ENT_QUOTES),
-        'kalkulasi_butir' => $post["kalkulasi_butir"],
-        'berat_kg'        => $post["berat_kg"],
-        'pakan'           => $post["pakan"],
+        'kalkulasi_butir' => $jumlah_telur,
+        'berat_kg'        => $berat_telur,
+        'persentase'      => $persentase,
+        'fcr'             => $fcr,
+        'pakan'           => $pakan_kg,
         'obat'            => $post["obat"],
         'est_fi'          => $post["est_fi"],
         'mandi'           => $post["mandi"],

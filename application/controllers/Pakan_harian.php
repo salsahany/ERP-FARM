@@ -29,9 +29,16 @@ class Pakan_harian extends MY_Controller
         $data["kandangs"]=$this->Pakan_harian_model->getKandang();
         $data["merks"]=$this->Pakan_harian_model->getMerk();
         if ($validation->run()) {
-            $pakan_harian->simpan();
-            $update_stok->updateStok_keluar();
-            $this->session->set_flashdata('success', 'Berhasil ditambahkan!');
+            $post = $this->input->post();
+            $stok_tersedia = $this->Pakan_harian_model->getStokPakan($post['merk']);
+            
+            if ($post['jumlah'] > $stok_tersedia) {
+                $this->session->set_flashdata('error', 'Stok tidak mencukupi!');
+            } else {
+                $pakan_harian->simpan();
+                $update_stok->updateStok_keluar();
+                $this->session->set_flashdata('success', 'Berhasil ditambahkan!');
+            }
         }
 
         $this->load->view("pakan_harian/tambah",$data);
@@ -48,7 +55,7 @@ class Pakan_harian extends MY_Controller
 
         if ($validation->run()) {
             $pakan_harian->update();
-            $update_stok->ubahStok_keluar();
+            $update_stok->ubahStok_edit();
             $this->session->set_flashdata('success', 'Berhasil diubah!');
         }
 
@@ -64,6 +71,11 @@ class Pakan_harian extends MY_Controller
     {
         if (!isset($id)) show_404();
         
+        $record = $this->Pakan_harian_model->getById($id);
+        if ($record) {
+            $this->Pakan_harian_model->refundStok($record->jumlah, $record->merk);
+        }
+
         if ($this->Pakan_harian_model->delete($id)) {
             redirect(site_url('pakan_harian'));
         }

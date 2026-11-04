@@ -124,6 +124,9 @@
                                             <th>Tanggal</th>
                                             <th>Total (Rp)</th>
                                             <th>Retak (Rp)</th>
+                                            <th>Medium (Rp)</th>
+                                            <th>Kecil (Rp)</th>
+                                            <th>Pcs Terjual</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -134,6 +137,7 @@
                                             $total_retak = 0;
                                             $total_tm = 0;
                                             $total_ks = 0;
+                                            $total_all_pcs = 0;
 
                                             foreach($penjualan as $data){
                                                 $tgl = date('d-m-Y', strtotime($data->tgl_penjualan));
@@ -142,12 +146,16 @@
                                                 $total_retak += $data->total_retak_rp;
                                                 $total_tm += $data->total_tm_rp;
                                                 $total_ks += $data->total_ks_rp;
+                                                $total_all_pcs += $data->total_pcs;
 
                                                 echo "<tr>";
                                                 echo "<td>".$no."</td>";
                                                 echo "<td>".$tgl."</td>";
                                                 echo "<td>Rp ".number_format($data->total_rp, 0, ',', '.')."</td>";
                                                 echo "<td>Rp ".number_format($data->total_retak_rp, 0, ',', '.')."</td>";
+                                                echo "<td>Rp ".number_format($data->total_tm_rp, 0, ',', '.')."</td>";
+                                                echo "<td>Rp ".number_format($data->total_ks_rp, 0, ',', '.')."</td>";
+                                                echo "<td>".number_format($data->total_pcs, 0, ',', '.')." btr</td>";
                                                 echo "</tr>";
                                                 $no++;
                                             }
@@ -157,6 +165,9 @@
                                             echo "<td colspan='2' class='text-right'>GRAND TOTAL</td>";
                                             echo "<td>Rp ".number_format($total_rp, 0, ',', '.')."</td>";
                                             echo "<td>Rp ".number_format($total_retak, 0, ',', '.')."</td>";
+                                            echo "<td>Rp ".number_format($total_tm, 0, ',', '.')."</td>";
+                                            echo "<td>Rp ".number_format($total_ks, 0, ',', '.')."</td>";
+                                            echo "<td>".number_format($total_all_pcs, 0, ',', '.')." btr</td>";
                                             echo "</tr>";
                                             echo "</tfoot>";
                                         }

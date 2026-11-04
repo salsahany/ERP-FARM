@@ -54,7 +54,8 @@ class Ayam_masuk extends MY_Controller
 
         if ($validation->run()) {
             $ayam_masuk->update();
-            $ayam_masuk->ubahStok_ayam();
+            $ayam_masuk->ubahStok_ayam_edit();
+            $ayam_masuk->ubahStok_kandang_edit();
             $this->session->set_flashdata('success', 'Berhasil diubah!');
         }
         $data["ayam_masuk"] = $ayam_masuk->getById($id);
@@ -67,8 +68,14 @@ class Ayam_masuk extends MY_Controller
     {
         if (!isset($id)) show_404();
         
-        if ($this->Ayam_masuk_model->delete($id)) {
-            redirect(site_url('ayam_masuk'));
+        $data = $this->Ayam_masuk_model->getById($id);
+        if ($data) {
+            $this->Ayam_masuk_model->reverseKandang($data->jumlah, $data->id_kandang);
+            $this->Ayam_masuk_model->reverseAyam($data->jumlah, $data->jenis);
+            
+            if ($this->Ayam_masuk_model->delete($id)) {
+                redirect(site_url('ayam_masuk'));
+            }
         }
     }
 

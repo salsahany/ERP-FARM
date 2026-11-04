@@ -40,8 +40,7 @@ class Vitamin_masuk extends MY_Controller
 
 		if ($validation->run()) {
 			$vitamin_masuk->simpan();
-
-			// HAPUS: $update_stok->updateStok(); (Sudah tidak ada di model)
+			$vitamin_masuk->updateStok();
 
 			$this->session->set_flashdata('success', 'Berhasil ditambahkan!');
 		}
@@ -60,7 +59,7 @@ class Vitamin_masuk extends MY_Controller
 
 		if ($validation->run()) {
 			$vitamin_masuk->update();
-			// HAPUS: $vitamin_masuk->ubahStok(); (Sudah tidak ada di model)
+			$vitamin_masuk->ubahStok();
 
 			$this->session->set_flashdata('success', 'Berhasil diubah!');
 		}
@@ -76,6 +75,14 @@ class Vitamin_masuk extends MY_Controller
 	public function hapus($id = null)
 	{
 		if (!isset($id)) show_404();
+		
+		$existing = $this->Vitamin_masuk_model->getById($id);
+		if ($existing) {
+			$this->db->set('stok', 'GREATEST(0, stok - ' . (float)$existing->jumlah . ')', FALSE);
+			$this->db->where('merk', $existing->merk);
+			$this->db->update('tbl_vitamin');
+		}
+
 		if ($this->Vitamin_masuk_model->delete($id)) {
 			redirect(site_url('vitamin_masuk'));
 		}

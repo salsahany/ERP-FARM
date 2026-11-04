@@ -62,9 +62,10 @@
                                                     <th>Putih (Butir)</th>
                                                     <th>Jumlah Telur (Butir)</th>
                                                     <th>Total (Butir)</th>
-                                                    <th>persentase</th>
-                                                    <th>obat</th>
-                                                    <th>pakan</th>
+                                                    <th>HDP (%)</th>
+                                                    <th>FCR</th>
+                                                    <th>Obat</th>
+                                                    <th>Pakan (Kg)</th>
                                                     <th>ESTFI</th>
                                                     <th>Mandi</th>
                                                     <th>Aksi</th>
@@ -86,7 +87,8 @@
                                                     <td><?= $telur->telur_putih ?></td>
                                                     <td><?= $telur->kalkulasi_butir ?></td>
                                                     <td><?= $telur->total ?></td>
-                                                    <td><?= $telur->persentase ?></td>
+                                                    <td><span class="label label-success"><?= $telur->persentase ?>%</span></td>
+                                                    <td><span class="label label-info"><?= $telur->fcr ?></span></td>
                                                     <td><?= $telur->obat ?></td>
                                                     <td><?= $telur->pakan ?></td>
                                                     <td><?= $telur->est_fi ?></td>

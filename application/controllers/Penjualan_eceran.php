@@ -33,16 +33,18 @@ class Penjualan_eceran extends MY_Controller
                 'total_retak_rp' => $this->input->post('total_retak_rp')
             ];
 
-            if ($this->Penjualan_eceran_model->add($data)) {
+            $result = $this->Penjualan_eceran_model->add($data);
+
+            if ($result['status'] === true) {
                 // Trigger Stock Recalculation
                 $this->load->model('Stok_telur_model');
                 $this->Stok_telur_model->recalculateStock($this->input->post('tgl_penjualan'));
 
                 $this->session->unset_userdata('error');
-                $this->session->set_flashdata('success', 'Berhasil disimpan');
+                $this->session->set_flashdata('success', $result['msg']);
                 redirect('penjualan_eceran');
             } else {
-                $this->session->set_flashdata('error', 'Gagal disimpan');
+                $this->session->set_flashdata('error', $result['msg']);
                 redirect('penjualan_eceran/add');
             }
         }
