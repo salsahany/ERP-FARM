@@ -1,70 +1,38 @@
-###################
-What is CodeIgniter
-###################
+IDS-ERP: Integrated Distribution & Financial Excellence
+Core Focus: Streamlining telecommunication product distribution and implementing rigorous oversight of sales receivables.
 
-CodeIgniter is an Application Development Framework - a toolkit - for people
-who build web sites using PHP. Its goal is to enable you to develop projects
-much faster than you could if you were writing code from scratch, by providing
-a rich set of libraries for commonly needed tasks, as well as a simple
-interface and logical structure to access these libraries. CodeIgniter lets
-you creatively focus on your project by minimizing the amount of code needed
-for a given task.
+Key Modules & Features
+Inventory Control:
 
-*******************
-Release Information
-*******************
+Real-Time Stock Management: Precision tracking of all incoming and outgoing inventory.
 
-This repo contains in-development code for future releases. To download the
-latest stable release please visit the `CodeIgniter Downloads
-<https://codeigniter.com/download>`_ page.
+Dynamic Price Updates: Daily price adjustments to align with the fluctuating telecommunication market.
 
-**************************
-Changelog and New Features
-**************************
+Purchase Order (PO) Management: Formalized procurement workflows for stock acquisition directed to the owner.
 
-You can find a list of all changes for each release in the `user
-guide change log <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/changelog.rst>`_.
+Distribution Management:
 
-*******************
-Server Requirements
-*******************
+Sales & Territory Master: Strategic distribution mapping based on sales teams and geographic coverage.
 
-PHP version 5.6 or newer is recommended.
+Sales Debt Tracking: Automated monitoring of sales receivables and outstanding debts linked to dispatched products.
 
-It should work on 5.3.7 as well, but we strongly advise you NOT to run
-such old versions of PHP, because of potential security and performance
-issues, as well as missing features.
+Financial & Accounting:
 
-************
-Installation
-************
+Payment Processing: Accurate recording and reconciliation of all sales transactions.
 
-Please see the `installation section <https://codeigniter.com/user_guide/installation/index.html>`_
-of the CodeIgniter User Guide.
+Petty Cash Management: Tracking of minor expenditures for daily office operations.
 
-*******
-License
-*******
+Comprehensive Reporting: Detailed insights including Inventory Reports, Daily/Monthly Transaction Summaries, and Sales Aging/Billing Reports.
 
-Please see the `license
-agreement <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/license.rst>`_.
+User Authority & Security:
 
-*********
-Resources
-*********
+Multi-Level Access Control: Role-based permissions for Owner (Full Access), Finance (Financial Oversight), and Admin (Operational Management).
 
--  `User Guide <https://codeigniter.com/docs>`_
--  `Language File Translations <https://github.com/bcit-ci/codeigniter3-translations>`_
--  `Community Forums <http://forum.codeigniter.com/>`_
--  `Community Wiki <https://github.com/bcit-ci/CodeIgniter/wiki>`_
--  `Community Slack Channel <https://codeigniterchat.slack.com>`_
+Unique Value Proposition: This system effectively mitigates the risk of "bad debt" from sales agents while ensuring warehouse stock is perfectly synchronized with real-time field data.
 
-Report security issues to our `Security Panel <mailto:security@codeigniter.com>`_
-or via our `page on HackerOne <https://hackerone.com/codeigniter>`_, thank you.
+Technical Highlights (For Clients):
+Data Accuracy: Eliminates manual entry errors in high-volume distribution.
 
-***************
-Acknowledgement
-***************
+Financial Integrity: Provides clear visibility into cash flow and agent accountability.
 
-The CodeIgniter team would like to thank EllisLab, all the
-contributors to the CodeIgniter project and you, the CodeIgniter user.
+Scalability: Designed to handle growing sales territories and increasing product stock-keeping units (SKUs).
