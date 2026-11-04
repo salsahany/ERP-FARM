@@ -60,12 +60,7 @@
 				var y = m1[1];
 				var m = ('0' + m1[2]).slice(-2);
 				var d = ('0' + m1[3]).slice(-2);
-				return {
-					year: y,
-					month: m,
-					day: d,
-					full: y + '-' + m + '-' + d
-				};
+				return { year: y, month: m, day: d, full: y + '-' + m + '-' + d };
 			}
 
 			// 2. DD-MM-YYYY
@@ -74,12 +69,7 @@
 				var d = ('0' + m2[1]).slice(-2);
 				var m = ('0' + m2[2]).slice(-2);
 				var y = m2[3];
-				return {
-					year: y,
-					month: m,
-					day: d,
-					full: y + '-' + m + '-' + d
-				};
+				return { year: y, month: m, day: d, full: y + '-' + m + '-' + d };
 			}
 
 			// 3. DD Mon YYYY (e.g. 15 Oct 2026, 01 Januari 2026)
@@ -88,31 +78,14 @@
 				var d = ('0' + m3[1]).slice(-2);
 				var monStr = m3[2].toLowerCase().substr(0, 3);
 				var monthMap = {
-					'jan': '01',
-					'feb': '02',
-					'mar': '03',
-					'apr': '04',
-					'mei': '05',
-					'may': '05',
-					'jun': '06',
-					'jul': '07',
-					'agu': '08',
-					'aug': '08',
-					'sep': '09',
-					'okt': '10',
-					'oct': '10',
-					'nov': '11',
-					'des': '12',
-					'dec': '12'
+					'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04',
+					'mei': '05', 'may': '05', 'jun': '06', 'jul': '07',
+					'agu': '08', 'aug': '08', 'sep': '09', 'okt': '10',
+					'oct': '10', 'nov': '11', 'des': '12', 'dec': '12'
 				};
 				var m = monthMap[monStr] || '01';
 				var y = m3[3];
-				return {
-					year: y,
-					month: m,
-					day: d,
-					full: y + '-' + m + '-' + d
-				};
+				return { year: y, month: m, day: d, full: y + '-' + m + '-' + d };
 			}
 
 			return null;
@@ -180,26 +153,49 @@
 			return Object.keys(years).sort().reverse();
 		}
 
-		// Register DataTables Global Search Extension once
+		// ============================================================
+		// Register DataTables Global Search Extension ONCE
+		// IMPORTANT: Only filter when user explicitly activated filter
+		// via the "Tampilkan" button. Use a global flag, not per-table
+		// data, to avoid interference from DataTable re-initialization.
+		// ============================================================
 		if ($.fn.dataTable && $.fn.dataTable.ext && !$.fn.dataTable.ext.search.__universalDateFilter) {
 			$.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-				var $table = $(settings.nTable);
-				var filter = $table.data('universalDateFilter');
-				// Skip if no filter or inactive
+				// Use a global registry keyed by table ID to store filter state
+				// This survives DataTable re-initialization (reinit.js)
+				var tableId = settings.nTable.id || '';
+				var registry = window.__dtUniversalFilters;
+				if (!registry) return true;
+
+				var filter = null;
+				if (tableId && registry[tableId]) {
+					filter = registry[tableId];
+				} else {
+					// Fallback: check jQuery data on the table element
+					var $table = $(settings.nTable);
+					filter = $table.data('universalDateFilter');
+				}
+
+				// Skip if no filter, inactive, or no mode selected
 				if (!filter || !filter.active || !filter.mode) return true;
-				// Skip server-side tables (filter applied server side)
+				// Skip server-side tables
 				if (settings.oFeatures && settings.oFeatures.bServerSide) return true;
+
 				var colIdx = filter.colIdx;
 				if (colIdx === undefined || colIdx === null || colIdx < 0) return true;
+
 				var raw = data[colIdx] || '';
 				var parsed = parseCellDate(raw);
 				if (!parsed) return false;
-				var mode = filter.mode; // '1'=per tanggal, '2'=per bulan, '3'=per tahun, '4'=interval
-				// If required filter values are missing, treat as no filter
+
+				var mode = filter.mode;
+
+				// If required filter values are missing, show all rows
 				if (mode === '1' && !filter.tanggal) return true;
 				if (mode === '2' && !(filter.bulan || filter.tahun)) return true;
 				if (mode === '3' && !filter.tahun) return true;
 				if (mode === '4' && !(filter.tglAwal || filter.tglAkhir)) return true;
+
 				if (mode === '1') {
 					return parsed.full === filter.tanggal;
 				} else if (mode === '2') {
@@ -228,6 +224,24 @@
 			$.fn.dataTable.ext.search.__universalDateFilter = true;
 		}
 
+		// Initialize global filter registry
+		if (!window.__dtUniversalFilters) {
+			window.__dtUniversalFilters = {};
+		}
+
+		// Helper: Store filter in both jQuery data and global registry
+		function storeFilter($table, filterData) {
+			$table.data('universalDateFilter', filterData);
+			// Also store in global registry keyed by table element id
+			var tableId = $table.attr('id');
+			if (!tableId) {
+				// Generate a stable id if table doesn't have one
+				tableId = 'dt_filter_' + Math.random().toString(36).substr(2, 9);
+				$table.attr('id', tableId);
+			}
+			window.__dtUniversalFilters[tableId] = filterData;
+		}
+
 		// Attach filter bar with Laporan Produksi Harian template
 		function setupUniversalDateFilters() {
 			// If the page is already an existing report page with its own form filter, skip
@@ -253,18 +267,9 @@
 				var todayStr = (new Date()).toISOString().split('T')[0];
 
 				var monthNames = {
-					'01': 'Januari',
-					'02': 'Februari',
-					'03': 'Maret',
-					'04': 'April',
-					'05': 'Mei',
-					'06': 'Juni',
-					'07': 'Juli',
-					'08': 'Agustus',
-					'09': 'September',
-					'10': 'Oktober',
-					'11': 'November',
-					'12': 'Desember'
+					'01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+					'05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+					'09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
 				};
 
 				// Template persis seperti Laporan Produksi Harian
@@ -394,31 +399,20 @@
 				// Event: Ganti tipe filter (persis seperti js_laporan.php)
 				$selectFilter.on('change', function() {
 					var val = $(this).val();
-					if (val == '1') { // Per tanggal
-						$formBulan.hide();
-						$formTahun.hide();
-						$formInterval.hide();
+					if (val == '1') {
+						$formBulan.hide(); $formTahun.hide(); $formInterval.hide();
 						$formTanggal.show();
-					} else if (val == '2') { // Per bulan
-						$formTanggal.hide();
-						$formInterval.hide();
-						$formBulan.show();
+					} else if (val == '2') {
+						$formTanggal.hide(); $formInterval.hide();
+						$formBulan.show(); $formTahun.show();
+					} else if (val == '3') {
+						$formTanggal.hide(); $formBulan.hide(); $formInterval.hide();
 						$formTahun.show();
-					} else if (val == '3') { // Per tahun
-						$formTanggal.hide();
-						$formBulan.hide();
-						$formInterval.hide();
-						$formTahun.show();
-					} else if (val == '4') { // Interval
-						$formTanggal.hide();
-						$formBulan.hide();
-						$formTahun.hide();
+					} else if (val == '4') {
+						$formTanggal.hide(); $formBulan.hide(); $formTahun.hide();
 						$formInterval.show();
 					} else {
-						$formTanggal.hide();
-						$formBulan.hide();
-						$formTahun.hide();
-						$formInterval.hide();
+						$formTanggal.hide(); $formBulan.hide(); $formTahun.hide(); $formInterval.hide();
 					}
 				});
 
@@ -430,12 +424,12 @@
 						return;
 					}
 
-					// Gather inputs and determine if filter should be active
 					var tanggal = $inputTanggal.val();
 					var bulan = $selectBulan.val();
 					var tahun = $selectTahun.val();
 					var tglAwal = $inputTglAwal.val();
 					var tglAkhir = $inputTglAkhir.val();
+
 					var hasFilter = false;
 					if (mode === '1' && tanggal) hasFilter = true;
 					if (mode === '2' && (bulan || tahun)) hasFilter = true;
@@ -456,19 +450,20 @@
 					// Badge display
 					var labelText = '';
 					if (mode == '1') {
-						var parts = filterData.tanggal.split('-');
-						labelText = 'Filter: ' + parts[2] + '-' + parts[1] + '-' + parts[0];
+						var parts = (filterData.tanggal || '').split('-');
+						labelText = 'Filter: ' + (parts[2]||'') + '-' + (parts[1]||'') + '-' + (parts[0]||'');
 					} else if (mode == '2') {
-						labelText = 'Filter: ' + (monthNames[filterData.bulan] || '') + ' ' + filterData.tahun;
+						labelText = 'Filter: ' + (monthNames[filterData.bulan] || '') + ' ' + (filterData.tahun || '');
 					} else if (mode == '3') {
-						labelText = 'Filter: Tahun ' + filterData.tahun;
+						labelText = 'Filter: Tahun ' + (filterData.tahun || '');
 					} else if (mode == '4') {
-						labelText = 'Filter: ' + filterData.tglAwal + ' s/d ' + filterData.tglAkhir;
+						labelText = 'Filter: ' + (filterData.tglAwal || '') + ' s/d ' + (filterData.tglAkhir || '');
 					}
 
 					$badge.text(labelText).show();
-					$table.data('universalDateFilter', filterData);
+					storeFilter($table, filterData);
 
+					// Redraw the DataTable to apply filter
 					if ($.fn.DataTable && $.fn.DataTable.isDataTable($table[0])) {
 						$table.DataTable().draw();
 					} else if ($table.dataTable) {
@@ -479,17 +474,12 @@
 				// Event: Klik Reset Filter
 				$btnReset.on('click', function() {
 					$selectFilter.val('');
-					$formTanggal.hide();
-					$formBulan.hide();
-					$formTahun.hide();
-					$formInterval.hide();
+					$formTanggal.hide(); $formBulan.hide(); $formTahun.hide(); $formInterval.hide();
 					$selectBulan.val('');
 					$selectTahun.val('');
 					$badge.hide();
 
-					$table.data('universalDateFilter', {
-						active: false
-					});
+					storeFilter($table, { active: false });
 
 					if ($.fn.DataTable && $.fn.DataTable.isDataTable($table[0])) {
 						$table.DataTable().draw();
@@ -502,8 +492,8 @@
 
 		$(document).ready(function() {
 			setupUniversalDateFilters();
-			setTimeout(setupUniversalDateFilters, 300);
-			setTimeout(setupUniversalDateFilters, 800);
+			setTimeout(setupUniversalDateFilters, 500);
+			setTimeout(setupUniversalDateFilters, 1200);
 		});
 
 	})(jQuery);

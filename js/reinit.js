@@ -22,18 +22,8 @@ function reinitializePageActions() {
         x_navigation_onresize();
     }
 
-    // Reinitialize DataTables if exists
-    if (typeof $.fn.dataTable !== 'undefined') {
-        $('.datatable').each(function () {
-            if (!$.fn.DataTable.isDataTable(this)) {
-                $(this).DataTable({
-                    "language": {
-                        "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
-                    }
-                });
-            }
-        });
-    }
+    // DataTables sudah diinisialisasi oleh plugins.js
+    // Tidak perlu re-init di sini karena bisa menyebabkan data tabel hilang
 
     // Reinitialize iCheck if exists
     if (typeof $.fn.iCheck !== 'undefined') {
